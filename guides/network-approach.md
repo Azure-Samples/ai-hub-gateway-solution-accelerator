@@ -362,6 +362,13 @@ properties: {
 
 Dedicated subnet for **outbound VNet integration**, with `/26` or larger, delegated to `Microsoft.Web/serverFarms`. The optional inbound private endpoint uses the separate [Private Endpoints Subnet](#private-endpoints-subnet), not this delegated subnet:
 
+The main/resource-group Logic App module configures integration once through
+`Microsoft.Web/sites.properties.virtualNetworkSubnetId`, for both new and
+existing VNets. It does not also deploy a `sites/networkConfig` child resource.
+This avoids duplicate configuration; it does not mean that the child resource
+API is deprecated. BYO subnet delegation, capacity and deployment permissions
+remain prerequisites.
+
 ```bicep
 {
   name: 'snet-citadel-functions'
@@ -402,6 +409,11 @@ Dedicated subnet with `/26` or larger for all private endpoints:
 ### Logic App Private Connectivity
 
 Logic App private connectivity is opt-in. The defaults are `logicAppUsePrivateEndpoint = false` and `logicAppPublicNetworkAccess = true`. For private-only access, set the flags to `true` and `false`, respectively. See the [parameter reference](./parameters-usage-guide.md#logic-app-private-access) for environment variables, endpoint naming, and all four flag combinations.
+
+Website and SCM deny-by-default restrictions are separately opt-in through
+`logicAppAccessRestrictionsEnabled`. With public access enabled, configure
+independent website and SCM allow rules or use private connectivity. Outbound
+VNet integration alone does not provide inbound or publishing access.
 
 **Website and SCM/Kudu**
 
