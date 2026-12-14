@@ -1,5 +1,8 @@
 param logicAppName string
 
+@description('Name of the new App Service plan. Leave blank to prefix the Logic App name with hosting-plan-.')
+param appServicePlanName string = ''
+
 param tags object = {}
 param azdserviceName string
 
@@ -23,6 +26,15 @@ param functionAppSubnetId string
 
 param logicAppUsePrivateEndpoint bool = false
 param logicAppPublicNetworkAccess bool = true
+@description('Deny unmatched website and SCM traffic. Requires private connectivity or explicit access rules for publishing.')
+param logicAppAccessRestrictionsEnabled bool = false
+
+@description('Website access rules, applied only when logicAppAccessRestrictionsEnabled is true.')
+param logicAppIpSecurityRestrictions array = []
+
+@description('Independent SCM access rules, applied only when logicAppAccessRestrictionsEnabled is true.')
+param logicAppScmIpSecurityRestrictions array = []
+
 param logicAppPrivateEndpointName string = ''
 param privateEndpointSubnetId string = ''
 param dnsZoneResourceId string = ''
@@ -61,9 +73,18 @@ resource storageAccount 'Microsoft.Storage/storageAccounts@2023-05-01' existing 
 
 var storageAccountConnectionString = 'DefaultEndpointsProtocol=https;AccountName=${storageAccount.name};AccountKey=${storageAccount.listKeys().keys[0].value};EndpointSuffix=core.windows.net'
 
+var resolvedAppServicePlanName = !empty(appServicePlanName) ? appServicePlanName : 'hosting-plan-${logicAppName}'
+var accessRestrictions = logicAppAccessRestrictionsEnabled ? {
+  ipSecurityRestrictionsDefaultAction: 'Deny'
+  scmIpSecurityRestrictionsDefaultAction: 'Deny'
+  scmIpSecurityRestrictionsUseMain: false
+  ipSecurityRestrictions: logicAppIpSecurityRestrictions
+  scmIpSecurityRestrictions: logicAppScmIpSecurityRestrictions
+} : {}
+
 resource hostingPlan 'Microsoft.Web/serverfarms@2024-04-01' = {
-  name: 'hosting-plan-${logicAppName}'
-  tags: union(tags, { 'azd-service-name': 'hosting-plan-${logicAppName}' })
+  name: resolvedAppServicePlanName
+  tags: union(tags, { 'azd-service-name': resolvedAppServicePlanName })
   location: location
   sku: {
     name: skuName //'WS1'
@@ -93,6 +114,8 @@ resource logicApp 'Microsoft.Web/sites@2024-04-01' = {
     publicNetworkAccess: logicAppPublicNetworkAccess ? 'Enabled' : 'Disabled'
     reserved: isReserved       
     virtualNetworkSubnetId: functionAppSubnetId
+    httpsOnly: true
+    siteConfig: accessRestrictions
   }
 }
 
@@ -113,19 +136,11 @@ module privateEndpoint '../networking/private-endpoint.bicep' = if (logicAppUseP
   }
 }
 
-resource networkConfig 'Microsoft.Web/sites/networkConfig@2024-04-01' = {
-  parent: logicApp
-  name: 'virtualNetwork'
-  properties: {
-    subnetResourceId: functionAppSubnetId
-    swiftSupported: true
-  }
-}
-
 resource functionAppSiteConfig 'Microsoft.Web/sites/config@2024-04-01' = {
   parent: logicApp
   name: 'web'
   properties: {
+    ...accessRestrictions
     detailedErrorLoggingEnabled: true
     vnetRouteAllEnabled: true
     ftpsState: 'FtpsOnly'

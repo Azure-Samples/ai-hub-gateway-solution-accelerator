@@ -1,5 +1,21 @@
 # Citadel validation notebooks
 
+## Offline Logic App deployment regression checks
+
+From the repository root, run:
+
+```powershell
+python -m unittest discover -s validation\tests -p test_logic_app_deployment.py -v
+```
+
+Requires Azure CLI and its installed Bicep compiler. The checks compile both
+deployment entry points and their parameter files with defaults and explicit
+environment overrides; they do not authenticate or deploy resources. They cover
+plan naming/fallback, single-owner outbound integration, opt-in website/SCM
+restrictions, and independent access rules. Live policy acceptance, subnet
+integration, workflow publishing and ingestion still require the
+[post-deployment checks](../guides/post-deployment-guide.md#logic-app-private-connectivity-checks).
+
 For private developer access before running these application scenarios, use the
 optional [Developer VPN deployment and validation notebook](../validation-local/citadel-developer-vpn-validation.ipynb)
 and its [Bicep deployment notes](../bicep/infra/developer-vpn/README.md).

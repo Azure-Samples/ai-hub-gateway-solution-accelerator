@@ -169,6 +169,14 @@ param apimServiceName = ''  // Auto-generated
 param apimServiceName = 'my-apim-service'  // Custom
 ```
 
+For the usage-processing Logic App's **new** App Service plan, set
+`usageProcessingAppServicePlanName` (environment variable
+`USAGE_PROCESSING_APP_SERVICE_PLAN_NAME`). Empty retains
+`hosting-plan-${logicAppName}`, including when the Logic App name is customized.
+This override does not select an existing plan. Changing it for an already
+deployed app creates a different plan and can move the app; review that separately
+rather than rerunning the full accelerator to rename resources.
+
 #### 3. **Networking Parameters**
 Configure VNet, subnets, and network security:
 ```bicep
@@ -198,6 +206,54 @@ The usage-ingestion Logic App supports optional inbound private connectivity. De
 |-----------|----------------------|---------|-------------|
 | `logicAppUsePrivateEndpoint` | `LOGIC_APP_USE_PRIVATE_ENDPOINT` | `false` | Create a Logic App private endpoint in the existing private-endpoint subnet. |
 | `logicAppPublicNetworkAccess` | `LOGIC_APP_PUBLIC_NETWORK_ACCESS` | `true` | Allow public website and SCM/Kudu access, subject to authentication and other access controls. |
+| `logicAppAccessRestrictionsEnabled` | `LOGIC_APP_ACCESS_RESTRICTIONS_ENABLED` | `false` | Opt in to `Deny` for unmatched website and SCM requests. SCM has independent rules (`scmIpSecurityRestrictionsUseMain = false`). |
+| `logicAppIpSecurityRestrictions` | `LOGIC_APP_IP_SECURITY_RESTRICTIONS` | `[]` | Website access-rule array, applied only when access restrictions are enabled. Environment value must be a JSON array. |
+| `logicAppScmIpSecurityRestrictions` | `LOGIC_APP_SCM_IP_SECURITY_RESTRICTIONS` | `[]` | Independent SCM access-rule array, applied only when access restrictions are enabled. Environment value must be a JSON array. |
+
+HTTPS-only is always enabled. With access restrictions disabled, these templates
+do not set access-rule arrays or unmatched actions, preserving the existing
+default access behavior. With restrictions enabled and both arrays empty, the
+default endpoint denies all website and SCM requests. Private-endpoint traffic
+is not evaluated by these App Service access restrictions; private connectivity,
+DNS and authentication are still required.
+
+For private-only deployments subject to deny-by-default policy:
+
+```bicep
+param usageProcessingAppServicePlanName = 'asp-usage-prod'
+param logicAppAccessRestrictionsEnabled = true
+param logicAppUsePrivateEndpoint = true
+param logicAppPublicNetworkAccess = false
+```
+
+For approved public access instead, keep `logicAppPublicNetworkAccess = true`
+and supply explicit rules for the website and publishing runner independently:
+
+```bicep
+param logicAppAccessRestrictionsEnabled = true
+param logicAppIpSecurityRestrictions = [
+  {
+    name: 'approved-client'
+    ipAddress: '192.0.2.10/32' // Replace with the approved client egress IP.
+    action: 'Allow'
+    priority: 100
+  }
+]
+param logicAppScmIpSecurityRestrictions = [
+  {
+    name: 'publishing-runner'
+    ipAddress: '198.51.100.10/32' // Replace with the runner's actual egress IP.
+    action: 'Allow'
+    priority: 100
+  }
+]
+```
+
+Website rules do not grant SCM access. Both initial site creation and the
+subsequent web-configuration resource use the same restriction settings so
+creation-time policy and final configuration agree. These settings address the
+listed properties, not every possible organizational policy. See the
+[publishing prerequisites](./full-deployment-guide.md#private-only-logic-app-publishing).
 
 **Existing Private DNS Zones**
 

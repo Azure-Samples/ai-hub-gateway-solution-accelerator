@@ -74,6 +74,9 @@ param cosmosDbAccountName string = ''
 @description('Name of the Logic App resource for usage processing. Leave blank to use default naming conventions.')
 param usageProcessingLogicAppName string = ''
 
+@description('Name of the new App Service plan for the usage processing Logic App. Leave blank to derive it from the Logic App name.')
+param usageProcessingAppServicePlanName string = ''
+
 @description('Name of the Storage Account. Leave blank to use default naming conventions.')
 param storageAccountName string = ''
 
@@ -227,6 +230,15 @@ param logicAppUsePrivateEndpoint bool = false
 
 @description('Allow public network access to the Logic App. When false, website and SCM access require a working private endpoint and private DNS; workflow publishing must run from a connected network.')
 param logicAppPublicNetworkAccess bool = true
+
+@description('Deny unmatched Logic App website and SCM traffic. Requires private connectivity or explicit access rules for publishing.')
+param logicAppAccessRestrictionsEnabled bool = false
+
+@description('Logic App website access rules, applied only when logicAppAccessRestrictionsEnabled is true.')
+param logicAppIpSecurityRestrictions array = []
+
+@description('Independent Logic App SCM access rules, applied only when logicAppAccessRestrictionsEnabled is true.')
+param logicAppScmIpSecurityRestrictions array = []
 
 @description('Cosmos DB public network access.')
 @allowed([ 'Enabled', 'Disabled' ])
@@ -1103,6 +1115,7 @@ module logicApp './modules/logicapp/logicapp.bicep' = {
     location: location
     tags: tags
     logicAppName: !empty(usageProcessingLogicAppName) ? usageProcessingLogicAppName : '${abbrs.logicWorkflows}usage-${resourceToken}'
+    appServicePlanName: usageProcessingAppServicePlanName
     azdserviceName: 'usageProcessingLogicApp'   
     storageAccountName: storageAccount.outputs.storageAccountName
     applicationInsightsName: monitoring.outputs.funcApplicationInsightsName
@@ -1127,6 +1140,9 @@ module logicApp './modules/logicapp/logicapp.bicep' = {
     functionAppSubnetId: useExistingVnet ? vnetExisting.outputs.functionAppSubnetId : vnet.outputs.functionAppSubnetId
     logicAppUsePrivateEndpoint: logicAppUsePrivateEndpoint
     logicAppPublicNetworkAccess: logicAppPublicNetworkAccess
+    logicAppAccessRestrictionsEnabled: logicAppAccessRestrictionsEnabled
+    logicAppIpSecurityRestrictions: logicAppIpSecurityRestrictions
+    logicAppScmIpSecurityRestrictions: logicAppScmIpSecurityRestrictions
     logicAppPrivateEndpointName: !empty(logicAppPrivateEndpointName) ? logicAppPrivateEndpointName : '${abbrs.logicWorkflows}pe-${resourceToken}'
     privateEndpointSubnetId: useExistingVnet ? vnetExisting!.outputs.privateEndpointSubnetId : vnet!.outputs.privateEndpointSubnetId
     dnsZoneResourceId: logicAppPrivateDnsZoneResourceId

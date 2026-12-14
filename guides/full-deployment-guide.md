@@ -990,6 +990,16 @@ Based on the configured parameter files, you can deploy using either `az deploym
 
 The Logic App defaults remain `logicAppUsePrivateEndpoint = false` and `logicAppPublicNetworkAccess = true`. To deploy it with private-only website and SCM/Kudu access, use the two overrides in the production example above, or their environment-variable equivalents in the [parameter reference](./parameters-usage-guide.md#logic-app-private-access).
 
+For policies requiring explicit deny-by-default access restrictions, also set
+`logicAppAccessRestrictionsEnabled = true`. This sets the website and SCM
+unmatched actions to `Deny` at site creation and in the subsequent web
+configuration. With empty rule arrays, publishing requires private SCM
+connectivity even when `logicAppPublicNetworkAccess = true`. Alternatively,
+when policy permits public access, supply approved website and SCM rules using
+`logicAppIpSecurityRestrictions` and `logicAppScmIpSecurityRestrictions`.
+SCM does not inherit website rules. HTTPS-only is always enabled; existing
+TLS and FTPS settings are unchanged.
+
 Infrastructure provisioning uses Azure Resource Manager; workflow publishing connects to the app's SCM endpoint. A successful infrastructure deployment does not prove that the publishing machine can reach SCM. Before publishing with public access disabled:
 
 1. Prepare a workstation or self-hosted CI runner in the VNet or a connected network, with routing and HTTPS access to the private endpoint. Ordinary Cloud Shell and public hosted runners should not be assumed to have this access.
