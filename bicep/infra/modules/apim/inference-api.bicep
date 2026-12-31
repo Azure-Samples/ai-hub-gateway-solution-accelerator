@@ -28,6 +28,10 @@ param appInsightsId string = ''
 @description('The XML content for the API policy')
 param policyXml string
 
+@description('The contents of the OpenAPI definition, as a JSON string. Load it in the calling template, so that each deployment embeds only the definition it uses.')
+@minLength(1)
+param openApiSpecification string
+
 @description('Configuration array for AI Services')
 param aiServicesConfig array = []
 
@@ -126,8 +130,7 @@ resource api 'Microsoft.ApiManagement/service/apis@2024-06-01-preview' = {
     }
     subscriptionRequired: allowSubscriptionKey
     type: 'http'
-    //value: string((inferenceAPIType == 'AzureOpenAI') ? loadJsonContent('./universal-llm-api/AIFoundryOpenAI.json') : (inferenceAPIType == 'AzureAI') ? loadJsonContent('./universal-llm-api/AIFoundryAzureAI.json') : (inferenceAPIType == 'OpenAI') ? loadJsonContent('./universal-llm-api/AIFoundryAzureAI.json') : (inferenceAPIType == 'OpenAIV1') ? loadJsonContent('./universal-llm-api/AIFoundryOpenAIV1.json') : loadJsonContent('./universal-llm-api/PassThrough.json'))
-    value: string((inferenceAPIType == 'AzureOpenAI') ? loadJsonContent('./universal-llm-api/AIFoundryOpenAI.json') : (inferenceAPIType == 'AzureAI') ? loadJsonContent('./universal-llm-api/AIFoundryAzureAI.json') : (inferenceAPIType == 'OpenAI') ? loadJsonContent('./universal-llm-api/AIFoundryAzureAI.json') : (inferenceAPIType == 'OpenAIV1') ? loadYamlContent('./universal-llm-api/Universal LLM API v2.openapi.yaml') : loadJsonContent('./universal-llm-api/PassThrough.json'))
+    value: openApiSpecification
   }
 }
 // https://learn.microsoft.com/azure/templates/microsoft.apimanagement/service/apis/policies

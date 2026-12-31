@@ -459,6 +459,7 @@ param entraClientId = readEnvironmentVariable('ENTRA_CLIENT_ID', '')
 #### Option C: Command-line Override
 ```powershell
 az deployment sub create `
+  --template-file "bicep/infra/main.bicep" `
   --parameters "bicep/infra/main.parameters.prod.bicepparam" `
   --parameters entraTenantId="$env:ENTRA_TENANT_ID"
 ```
@@ -545,11 +546,11 @@ param environmentName = 'citadel-dev'
 | Deployment Scenario | Command | Parameters File |
 |-------------------|---------|-----------------|
 | Quick start with azd | `azd up` | `main.bicepparam` (auto) |
-| Development deployment | `az deployment sub create --parameters main.parameters.dev.bicepparam` | `main.parameters.dev.bicepparam` |
-| Production deployment | `az deployment sub create --parameters main.parameters.prod.bicepparam` | `main.parameters.prod.bicepparam` |
-| Full customization | `az deployment sub create --parameters main.parameters.complete.bicepparam` | `main.parameters.complete.bicepparam` |
-| Existing resource group deployment | `az deployment group create --parameters resources.parameters.<env>.bicepparam` | User-created `resources.parameters.<env>.bicepparam` |
-| Preview changes | `az deployment sub what-if --parameters <file.bicepparam>` | Any .bicepparam file |
+| Development deployment | `az deployment sub create --template-file main.bicep --parameters main.parameters.dev.bicepparam` | `main.parameters.dev.bicepparam` |
+| Production deployment | `az deployment sub create --template-file main.bicep --parameters main.parameters.prod.bicepparam` | `main.parameters.prod.bicepparam` |
+| Full customization | `az deployment sub create --template-file main.bicep --parameters main.parameters.complete.bicepparam` | `main.parameters.complete.bicepparam` |
+| Existing resource group deployment | `az deployment group create --template-file resources.bicep --parameters resources.parameters.<env>.bicepparam` | User-created `resources.parameters.<env>.bicepparam` |
+| Preview changes | `az deployment sub what-if --template-file main.bicep --parameters <file.bicepparam>` | Any .bicepparam file |
 
 ## Next Steps
 

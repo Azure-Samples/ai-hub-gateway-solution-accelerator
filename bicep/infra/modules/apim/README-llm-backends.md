@@ -116,6 +116,7 @@ module universalLlmApi './inference-api.bicep' = {
     inferenceAPIName: 'universal-llm-api'
     inferenceAPIPath: 'llm'
     policyXml: loadTextContent('./policies/universal-llm-api-policy-v2.xml')
+    openApiSpecification: string(loadYamlContent('./universal-llm-api/Universal LLM API v2.openapi.yaml'))
   }
   dependsOn: [
     llmBackends
