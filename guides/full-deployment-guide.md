@@ -153,8 +153,8 @@ az provider list --query "[?registrationState=='Registered'].namespace" -o table
 
 **Option 1: Local Machine**
 - [Azure Developer CLI (azd)](https://learn.microsoft.com/azure/developer/azure-developer-cli/install-azd)
-- [Azure CLI](https://learn.microsoft.com/cli/azure/install-azure-cli) (v2.50.0+)
-- [Bicep CLI](https://learn.microsoft.com/azure/azure-resource-manager/bicep/install) (v0.20.0+)
+- [Azure CLI](https://learn.microsoft.com/cli/azure/install-azure-cli) (v2.78.0+)
+- [Bicep CLI](https://learn.microsoft.com/azure/azure-resource-manager/bicep/install) (v0.35.1+)
 - [Git](https://git-scm.com/downloads)
 - [VS Code](https://code.visualstudio.com/) with extensions:
   - Bicep

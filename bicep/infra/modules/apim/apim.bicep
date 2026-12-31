@@ -429,6 +429,7 @@ module apiUniversalLLM './inference-api.bicep' = {
     allowSubscriptionKey: entraAuth ? false:true
     apimLoggerId: apimAzMonitorLogger.id
     policyXml: loadTextContent('./policies/universal-llm-api-policy-v2.xml')
+    openApiSpecification: string(loadYamlContent('./universal-llm-api/Universal LLM API v2.openapi.yaml'))
     azureMonitorLogSettings: azureMonitorLogSettings
     appInsightsLogSettings: appInsightsLogSettings
   }
@@ -452,6 +453,7 @@ module apimOpenaiApi './inference-api.bicep' = {
     allowSubscriptionKey: entraAuth ? false:true
     apimLoggerId: apimAzMonitorLogger.id
     policyXml: loadTextContent('./policies/azure-open-ai-api-policy.xml')
+    openApiSpecification: string(loadJsonContent('./universal-llm-api/AIFoundryOpenAI.json'))
     azureMonitorLogSettings: azureMonitorLogSettings
     appInsightsLogSettings: appInsightsLogSettings
   }
